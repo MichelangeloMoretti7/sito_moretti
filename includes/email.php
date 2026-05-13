@@ -1,13 +1,38 @@
 <?php
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require_once __DIR__ . '/phpmailer/src/Exception.php';
+require_once __DIR__ . '/phpmailer/src/PHPMailer.php';
+require_once __DIR__ . '/phpmailer/src/SMTP.php';
+
 function inviaEmailBenvenuto(string $email, string $nome): bool {
-    $oggetto = 'Benvenuto nella piattaforma di volontariato!';
-    $corpo   = "Ciao $nome,\n\n";
-    $corpo  .= "Grazie per esserti registrato!\n";
-    $corpo  .= "Ora puoi sostenere progetti di volontariato.\n\n";
-    $corpo  .= "-- Team Volontariato";
+    $mail = new PHPMailer(true);
 
-    $headers  = "From: noreply@volontariato.it\r\n";
-    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    try {
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com';
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 'mikymoro04@gmail.com';
+        $mail->Password   = 'fomt bckh mvkc ihol';
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
+        $mail->CharSet    = 'UTF-8';
 
-    return mail($email, $oggetto, $corpo, $headers);
+        $mail->setFrom('mikymoro04@gmail.com', 'Volontariato');
+        $mail->addAddress($email, $nome);
+
+        $mail->isHTML(false);
+        $mail->Subject = 'Benvenuto nella piattaforma di volontariato!';
+        $mail->Body    = "Ciao $nome,\n\n"
+                       . "Grazie per esserti registrato!\n"
+                       . "Ora puoi sostenere progetti di volontariato.\n\n"
+                       . "-- Team Volontariato";
+
+        $mail->send();
+        return true;
+
+    } catch (Exception $e) {
+        return false;
+    }
 }
